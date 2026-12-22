@@ -52,3 +52,14 @@ ifeq ($(filter $(MODULE),$(MODULES)),)
 $(error Unknown module '$(MODULE)'. Available: $(MODULES))
 endif
 endif
+
+# Guard against Linux < 6.13
+ifneq ($(filter all attach reload compile_commands $(MODULES),$(MAKECMDGOALS)),)
+KVER := $(shell MAKEFLAGS= $(MAKE) -s --no-print-directory -C "$(KDIR)" kernelversion 2>/dev/null)
+ifeq ($(KVER),)
+$(error Cannot determine kernel version from KDIR '$(KDIR)')
+endif
+ifneq ($(shell printf '%s\n' 6.13 "$(KVER)" | sort -V | head -n1),6.13)
+$(error Linux >= 6.13 required to build, but KDIR '$(KDIR)' is $(KVER))
+endif
+endif
